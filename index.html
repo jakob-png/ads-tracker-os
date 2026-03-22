@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ads Tracker — Company OS</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f8f9fb;
+      --bg-card: #ffffff;
+      --bg-sidebar: #1a1a2e;
+      --bg-sidebar-hover: #16213e;
+      --bg-sidebar-active: #0f3460;
+      --text: #1e1e2e;
+      --text-secondary: #6b7280;
+      --text-sidebar: #c4c7d0;
+      --text-sidebar-active: #ffffff;
+      --border: #e5e7eb;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-light: #eef2ff;
+      --status-active: #22c55e;
+      --status-active-bg: #f0fdf4;
+      --status-published: #3b82f6;
+      --status-published-bg: #eff6ff;
+      --status-done: #9ca3af;
+      --status-done-bg: #f3f4f6;
+      --status-scheduled: #f59e0b;
+      --status-scheduled-bg: #fffbeb;
+      --platform-meta: #1877f2;
+      --platform-instagram: #e1306c;
+      --platform-tiktok: #000000;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+      --radius: 8px;
+      --radius-lg: 12px;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+    button { cursor: pointer; font-family: inherit; }
+    input, select, textarea { font-family: inherit; font-size: 14px; }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: 240px;
+      min-width: 240px;
+      background: var(--bg-sidebar);
+      color: var(--text-sidebar);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 100;
+    }
+    .sidebar-logo {
+      padding: 0 24px 24px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 16px;
+    }
+    .sidebar-logo .logo-icon {
+      width: 32px; height: 32px;
+      background: var(--primary);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .sidebar nav { flex: 1; }
+    .sidebar nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 24px;
+      color: var(--text-sidebar);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.15s;
+      border-left: 3px solid transparent;
+    }
+    .sidebar nav a:hover {
+      background: var(--bg-sidebar-hover);
+      color: #fff;
+    }
+    .sidebar nav a.active {
+      background: var(--bg-sidebar-active);
+      color: var(--text-sidebar-active);
+      border-left-color: var(--primary);
+    }
+    .sidebar nav a .nav-icon {
+      width: 20px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .main {
+      margin-left: 240px;
+      flex: 1;
+      padding: 32px;
+      min-height: 100vh;
+    }
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .page-header h1 {
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .page-header .subtitle {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .btn:hover { background: var(--bg); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-sm { padding: 5px 10px; font-size: 13px; }
+    .btn-danger { color: #ef4444; border-color: #fecaca; }
+    .btn-danger:hover { background: #fef2f2; }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-card .stat-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .stat-card .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .stat-card .stat-detail {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* ===== FILTERS ===== */
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .filter-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .filter-group input,
+    .filter-group select {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--text);
+      min-width: 140px;
+    }
+    .filter-group input:focus,
+    .filter-group select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+    }
+
+    /* ===== TABLE ===== */
+    .table-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    table th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: #fafbfc;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    table th:hover { color: var(--text); }
+    table th .sort-arrow { margin-left: 4px; opacity: 0.4; }
+    table th.sorted .sort-arrow { opacity: 1; color: var(--primary); }
+    table td {
+      padding: 12px 16px;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    table tbody tr {
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    table tbody tr:hover { background: #f8f9fb; }
+    table tbody tr:last-child td { border-bottom: none; }
+
+    /* ===== STATUS BADGE ===== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+    .badge-active { background: var(--status-active-bg); color: #15803d; }
+    .badge-published { background: var(--status-published-bg); color: #1d4ed8; }
+    .badge-done { background: var(--status-done-bg); color: #4b5563; }
+    .badge-scheduled { background: var(--status-scheduled-bg); color: #b45309; }
+    .badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    .badge-active::before { background: var(--status-active); }
+    .badge-published::before { background: var(--status-published); }
+    .badge-done::before { background: var(--status-done); }
+    .badge-scheduled::before { background: var(--status-scheduled); }
+
+    /* ===== PLATFORM BADGE ===== */
+    .platform-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .platform-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+    .platform-meta .platform-dot { background: var(--platform-meta); }
+    .platform-instagram .platform-dot { background: var(--platform-instagram); }
+    .platform-tiktok .platform-dot { background: var(--platform-tiktok); }
+
+    /* ===== TIMELINE / GANTT ===== */
+    .gantt-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+    .gantt {
+      min-width: 900px;
+    }
+    .gantt-header {
+      display: flex;
+      border-bottom: 2px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: #fafbfc;
+      z-index: 2;
+    }
+    .gantt-header-label {
+      width: 220px;
+      min-width: 220px;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      border-right: 1px solid var(--border);
+    }
+    .gantt-header-months {
+      flex: 1;
+      display: flex;
+    }
+    .gantt-month {
+      flex: 1;
+      text-align: center;
+      padding: 12px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-right: 1px solid var(--border);
+      text-transform: uppercase;
+    }
+    .gantt-month:last-child { border-right: none; }
+    .gantt-body { position: relative; }
+    .gantt-group-header {
+      display: flex;
+      align-items: center;
+      background: #f8f9fb;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .gantt-group-label {
+      width: 220px;
+      min-width: 220px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .gantt-group-label .chevron {
+      transition: transform 0.2s;
+      font-size: 12px;
+    }
+    .gantt-group-label .chevron.collapsed {
+      transform: rotate(-90deg);
+    }
+    .gantt-group-timeline {
+      flex: 1;
+      height: 38px;
+    }
+    .gantt-row {
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      min-height: 44px;
+    }
+    .gantt-row:last-child { border-bottom: none; }
+    .gantt-row-label {
+      width: 220px;
+      min-width: 220px;
+      padding: 8px 16px 8px 32px;
+      font-size: 13px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .gantt-row-label .campaign-name { font-weight: 500; }
+    .gantt-row-label .campaign-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .gantt-row-timeline {
+      flex: 1;
+      position: relative;
+      height: 44px;
+      padding: 8px 0;
+    }
+    .gantt-bar {
+      position: absolute;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      z-index: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .gantt-bar:hover { opacity: 0.85; }
+    .gantt-bar.status-active { background: var(--status-active); }
+    .gantt-bar.status-published { background: var(--status-published); }
+    .gantt-bar.status-done { background: var(--status-done); }
+    .gantt-bar.status-scheduled { background: var(--status-scheduled); }
+    .gantt-today-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #ef4444;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .gantt-today-label {
+      position: absolute;
+      top: -20px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #ef4444;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 700px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-header h2 { font-size: 18px; font-weight: 700; }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: var(--text-secondary);
+      padding: 4px;
+    }
+    .modal-close:hover { color: var(--text); }
+    .modal-body { padding: 24px; }
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* ===== FORM ===== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-group.full-width { grid-column: 1 / -1; }
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+    }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+
+    /* ===== DETAIL VIEW ===== */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+    .detail-section {
+      margin-bottom: 20px;
+    }
+    .detail-section h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+    .detail-field {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .detail-field .field-label {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    .detail-field .field-value { font-weight: 600; }
+
+    /* ===== NOTES ===== */
+    .notes-section { margin-top: 24px; }
+    .notes-section h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .note-item {
+      padding: 12px;
+      background: #f8f9fb;
+      border-radius: var(--radius);
+      margin-bottom: 8px;
+    }
+    .note-item .note-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    .note-item .note-content { font-size: 14px; line-height: 1.5; }
+    .note-add {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .note-add textarea {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      resize: none;
+      height: 60px;
+      font-size: 14px;
+    }
+    .note-add textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+    .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-state h3 { font-size: 18px; color: var(--text); margin-bottom: 8px; }
+    .empty-state p { font-size: 14px; }
+
+    /* ===== TOOLTIP ===== */
+    .tooltip {
+      position: absolute;
+      background: #1e1e2e;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-size: 12px;
+      z-index: 50;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: var(--shadow-lg);
+    }
+    .tooltip::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 5px solid transparent;
+      border-top-color: #1e1e2e;
+    }
+
+    /* ===== VIEW TOGGLE ===== */
+    .view-tabs {
+      display: flex;
+      gap: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .view-tab {
+      padding: 8px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .view-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .view-tab:hover:not(.active) { background: #e5e7eb; }
+
+    /* ===== HIDDEN VIEWS ===== */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">A</div>
+      Ads Tracker
+    </div>
+    <nav>
+      <a href="#" data-view="dashboard" class="active">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+      <a href="#" data-view="campaigns">
+        <span class="nav-icon">📋</span> Campaigns
+      </a>
+      <a href="#" data-view="timeline">
+        <span class="nav-icon">📅</span> Timeline
+      </a>
+      <a href="#" data-view="clients">
+        <span class="nav-icon">👥</span> Clients
+      </a>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- ===== DASHBOARD VIEW ===== -->
+    <div id="view-dashboard" class="view active">
+      <div class="page-header">
+        <div>
+          <h1>Dashboard</h1>
+          <div class="subtitle">Overview of all ad campaigns</div>
+        </div>
+      </div>
+      <div id="dashboard-stats" class="stats-grid"></div>
+      <div class="card">
+        <h3 style="margin-bottom: 16px; font-size: 16px; font-weight: 600;">Recent Campaigns</h3>
+        <div id="dashboard-recent"></div>
+      </div>
+    </div>
+
+    <!-- ===== CAMPAIGNS VIEW ===== -->
+    <div id="view-campaigns" class="view">
+      <div class="page-header">
+        <div>
+          <h1>Campaigns</h1>
+          <div class="subtitle">Manage and track all ad campaigns</div>
+        </div>
+        <button class="btn btn-primary" onclick="openNewCampaignModal()">+ New Campaign</button>
+      </div>
+      <div class="filters-bar" id="campaign-filters"></div>
+      <div class="table-wrapper">
+        <table>
+          <thead id="campaign-table-head"></thead>
+          <tbody id="campaign-table-body"></tbody>
+        </table>
+        <div id="campaign-table-empty" class="empty-state" style="display:none;">
+          <div class="empty-icon">📭</div>
+          <h3>No campaigns found</h3>
+          <p>Try adjusting your filters or create a new campaign.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TIMELINE VIEW ===== -->
+    <div id="view-timeline" class="view">
+      <div class="page-header">
+        <div>
+          <h1>Timeline</h1>
+          <div class="subtitle">Visual overview of campaign schedules</div>
+        </div>
+      </div>
+      <div class="filters-bar" id="timeline-filters"></div>
+      <div class="gantt-container">
+        <div class="gantt" id="gantt-chart"></div>
+      </div>
+    </div>
+
+    <!-- ===== CLIENTS VIEW ===== -->
+    <div id="view-clients" class="view">
+      <div class="page-header">
+        <div>
+          <h1>Clients</h1>
+          <div class="subtitle">All clients with active ad campaigns</div>
+        </div>
+      </div>
+      <div id="clients-grid" class="stats-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modal-overlay" class="modal-overlay" style="display:none;" onclick="if(event.target===this)closeModal()">
+    <div class="modal" id="modal-content"></div>
+  </div>
+
+<script>
+// ========================================================================
+// DATA LAYER
+// ========================================================================
+
+const PLATFORMS = ['meta', 'instagram', 'tiktok'];
+const STATUSES = ['active', 'published', 'done', 'scheduled'];
+const CAMPAIGN_TYPES = ['awareness', 'conversion', 'traffic', 'engagement', 'leads', 'retargeting'];
+
+const PLATFORM_LABELS = { meta: 'Meta', instagram: 'Instagram', tiktok: 'TikTok' };
+const STATUS_LABELS = { active: 'Active', published: 'Published', done: 'Done', scheduled: 'Scheduled' };
+const TYPE_LABELS = {
+  awareness: 'Awareness', conversion: 'Conversion', traffic: 'Traffic',
+  engagement: 'Engagement', leads: 'Leads', retargeting: 'Retargeting'
+};
+
+// Mock data
+const DEFAULT_CLIENTS = [
+  { id: 'c1', name: 'Nordic Furniture Co.' },
+  { id: 'c2', name: 'FreshBite Foods' },
+  { id: 'c3', name: 'TechPulse AB' },
+  { id: 'c4', name: 'GreenLeaf Wellness' },
+  { id: 'c5', name: 'UrbanStyle Fashion' },
+  { id: 'c6', name: 'CloudNine Travel' },
+  { id: 'c7', name: 'PetPal Sverige' }
+];
+
+const DEFAULT_CAMPAIGNS = [
+  { id: 'ca1', clientId: 'c1', platform: 'meta', campaignName: 'Spring Collection Launch', campaignType: 'awareness', status: 'active', startDate: '2026-02-15', endDate: '2026-04-15', budget: 35000, adSpend: 18200, notes: [{id:'n1', author:'Anna', content:'Strong performance in 25-34 age group. Consider increasing budget.', createdAt:'2026-03-10'}] },
+  { id: 'ca2', clientId: 'c1', platform: 'instagram', campaignName: 'Product Showcase Reels', campaignType: 'engagement', status: 'active', startDate: '2026-03-01', endDate: '2026-03-31', budget: 15000, adSpend: 8400, notes: [] },
+  { id: 'ca3', clientId: 'c2', platform: 'meta', campaignName: 'New Menu Promo', campaignType: 'traffic', status: 'published', startDate: '2026-03-10', endDate: '2026-04-10', budget: 20000, adSpend: 5600, notes: [{id:'n2', author:'Erik', content:'Client wants to focus on lunch specials.', createdAt:'2026-03-12'}] },
+  { id: 'ca4', clientId: 'c2', platform: 'tiktok', campaignName: 'Behind the Kitchen', campaignType: 'engagement', status: 'active', startDate: '2026-02-20', endDate: '2026-03-30', budget: 12000, adSpend: 9100, notes: [] },
+  { id: 'ca5', clientId: 'c2', platform: 'instagram', campaignName: 'Valentine Dinner Special', campaignType: 'conversion', status: 'done', startDate: '2026-01-20', endDate: '2026-02-15', budget: 8000, adSpend: 7800, notes: [{id:'n3', author:'Sara', content:'Great ROI! Client wants to repeat for Easter.', createdAt:'2026-02-16'}] },
+  { id: 'ca6', clientId: 'c3', platform: 'meta', campaignName: 'SaaS Free Trial Push', campaignType: 'leads', status: 'active', startDate: '2026-03-01', endDate: '2026-05-01', budget: 45000, adSpend: 12300, notes: [{id:'n4', author:'Marcus', content:'Landing page A/B test showing 12% better conversion with variant B.', createdAt:'2026-03-15'}] },
+  { id: 'ca7', clientId: 'c3', platform: 'tiktok', campaignName: 'Tech Tips Series', campaignType: 'awareness', status: 'scheduled', startDate: '2026-04-01', endDate: '2026-05-15', budget: 25000, adSpend: 0, notes: [] },
+  { id: 'ca8', clientId: 'c4', platform: 'instagram', campaignName: 'Wellness Challenge', campaignType: 'engagement', status: 'active', startDate: '2026-02-01', endDate: '2026-03-31', budget: 18000, adSpend: 14200, notes: [] },
+  { id: 'ca9', clientId: 'c4', platform: 'meta', campaignName: 'Holiday Detox Package', campaignType: 'conversion', status: 'done', startDate: '2025-12-01', endDate: '2026-01-15', budget: 22000, adSpend: 21500, notes: [{id:'n5', author:'Anna', content:'Client very happy with results. 340 new subscribers.', createdAt:'2026-01-16'}] },
+  { id: 'ca10', clientId: 'c4', platform: 'tiktok', campaignName: 'Morning Routine Collab', campaignType: 'awareness', status: 'published', startDate: '2026-03-15', endDate: '2026-04-30', budget: 30000, adSpend: 3200, notes: [] },
+  { id: 'ca11', clientId: 'c5', platform: 'instagram', campaignName: 'Summer Lookbook', campaignType: 'awareness', status: 'scheduled', startDate: '2026-04-15', endDate: '2026-06-01', budget: 40000, adSpend: 0, notes: [{id:'n6', author:'Erik', content:'Photoshoot scheduled for April 5. Need final product list by March 28.', createdAt:'2026-03-18'}] },
+  { id: 'ca12', clientId: 'c5', platform: 'meta', campaignName: 'Flash Sale Weekend', campaignType: 'conversion', status: 'done', startDate: '2026-01-10', endDate: '2026-01-13', budget: 10000, adSpend: 10000, notes: [] },
+  { id: 'ca13', clientId: 'c5', platform: 'tiktok', campaignName: 'Street Style Challenge', campaignType: 'engagement', status: 'active', startDate: '2026-03-05', endDate: '2026-04-05', budget: 20000, adSpend: 8700, notes: [] },
+  { id: 'ca14', clientId: 'c6', platform: 'meta', campaignName: 'Easter Getaway Deals', campaignType: 'conversion', status: 'scheduled', startDate: '2026-03-25', endDate: '2026-04-10', budget: 28000, adSpend: 0, notes: [{id:'n7', author:'Sara', content:'Need to align with hotel partner offers before launch.', createdAt:'2026-03-20'}] },
+  { id: 'ca15', clientId: 'c6', platform: 'instagram', campaignName: 'Destination Spotlight', campaignType: 'awareness', status: 'active', startDate: '2026-02-10', endDate: '2026-04-10', budget: 15000, adSpend: 9800, notes: [] },
+  { id: 'ca16', clientId: 'c6', platform: 'tiktok', campaignName: 'Travel Hacks', campaignType: 'traffic', status: 'published', startDate: '2026-03-01', endDate: '2026-03-31', budget: 10000, adSpend: 5500, notes: [] },
+  { id: 'ca17', clientId: 'c7', platform: 'meta', campaignName: 'Adopt a Pet Campaign', campaignType: 'awareness', status: 'active', startDate: '2026-01-15', endDate: '2026-03-31', budget: 12000, adSpend: 10200, notes: [{id:'n8', author:'Marcus', content:'Partnering with 3 local shelters. Great community response.', createdAt:'2026-02-20'}] },
+  { id: 'ca18', clientId: 'c7', platform: 'instagram', campaignName: 'Pet Photo Contest', campaignType: 'engagement', status: 'done', startDate: '2025-11-15', endDate: '2025-12-20', budget: 8000, adSpend: 7600, notes: [] },
+  { id: 'ca19', clientId: 'c7', platform: 'tiktok', campaignName: 'Funny Pet Compilations', campaignType: 'traffic', status: 'published', startDate: '2026-03-10', endDate: '2026-04-20', budget: 14000, adSpend: 2800, notes: [] },
+  { id: 'ca20', clientId: 'c3', platform: 'instagram', campaignName: 'Product Demo Carousel', campaignType: 'leads', status: 'done', startDate: '2026-01-05', endDate: '2026-02-28', budget: 32000, adSpend: 31200, notes: [{id:'n9', author:'Anna', content:'Generated 520 qualified leads. Best performing campaign this quarter.', createdAt:'2026-03-01'}] },
+  { id: 'ca21', clientId: 'c1', platform: 'tiktok', campaignName: 'Room Makeover Series', campaignType: 'awareness', status: 'scheduled', startDate: '2026-04-10', endDate: '2026-05-30', budget: 22000, adSpend: 0, notes: [] },
+  { id: 'ca22', clientId: 'c4', platform: 'instagram', campaignName: 'Yoga at Home', campaignType: 'traffic', status: 'done', startDate: '2025-11-01', endDate: '2025-12-15', budget: 16000, adSpend: 15800, notes: [] }
+];
+
+// State
+let state = loadState();
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('ads-tracker-state');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed.clients && parsed.campaigns) return parsed;
+    }
+  } catch(e) {}
+  return { clients: DEFAULT_CLIENTS, campaigns: DEFAULT_CAMPAIGNS };
+}
+
+function saveState() {
+  localStorage.setItem('ads-tracker-state', JSON.stringify(state));
+}
+
+function getClient(clientId) {
+  return state.clients.find(c => c.id === clientId);
+}
+
+function genId() {
+  return 'id_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+}
+
+// ========================================================================
+// NAVIGATION
+// ========================================================================
+
+let currentView = 'dashboard';
+
+document.querySelectorAll('.sidebar nav a').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    const view = link.dataset.view;
+    switchView(view);
+  });
+});
+
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.sidebar nav a').forEach(a => a.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelector(`.sidebar nav a[data-view="${view}"]`).classList.add('active');
+  renderCurrentView();
+}
+
+function renderCurrentView() {
+  switch(currentView) {
+    case 'dashboard': renderDashboard(); break;
+    case 'campaigns': renderCampaigns(); break;
+    case 'timeline': renderTimeline(); break;
+    case 'clients': renderClients(); break;
+  }
+}
+
+// ========================================================================
+// FILTERS
+// ========================================================================
+
+let filters = {
+  search: '',
+  client: '',
+  platform: '',
+  status: '',
+  campaignType: '',
+  dateFrom: '',
+  dateTo: ''
+};
+
+function renderFilters(containerId) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = `
+    <div class="filter-group">
+      <label>Search</label>
+      <input type="text" placeholder="Campaign name..." value="${filters.search}" oninput="filters.search=this.value;renderCurrentView()">
+    </div>
+    <div class="filter-group">
+      <label>Client</label>
+      <select onchange="filters.client=this.value;renderCurrentView()">
+        <option value="">All Clients</option>
+        ${state.clients.map(c => `<option value="${c.id}" ${filters.client===c.id?'selected':''}>${c.name}</option>`).join('')}
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Platform</label>
+      <select onchange="filters.platform=this.value;renderCurrentView()">
+        <option value="">All Platforms</option>
+        ${PLATFORMS.map(p => `<option value="${p}" ${filters.platform===p?'selected':''}>${PLATFORM_LABELS[p]}</option>`).join('')}
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Status</label>
+      <select onchange="filters.status=this.value;renderCurrentView()">
+        <option value="">All Statuses</option>
+        ${STATUSES.map(s => `<option value="${s}" ${filters.status===s?'selected':''}>${STATUS_LABELS[s]}</option>`).join('')}
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Type</label>
+      <select onchange="filters.campaignType=this.value;renderCurrentView()">
+        <option value="">All Types</option>
+        ${CAMPAIGN_TYPES.map(t => `<option value="${t}" ${filters.campaignType===t?'selected':''}>${TYPE_LABELS[t]}</option>`).join('')}
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>From</label>
+      <input type="date" value="${filters.dateFrom}" onchange="filters.dateFrom=this.value;renderCurrentView()">
+    </div>
+    <div class="filter-group">
+      <label>To</label>
+      <input type="date" value="${filters.dateTo}" onchange="filters.dateTo=this.value;renderCurrentView()">
+    </div>
+    <div class="filter-group" style="justify-content: flex-end;">
+      <label>&nbsp;</label>
+      <button class="btn btn-sm" onclick="resetFilters()">Reset</button>
+    </div>
+  `;
+}
+
+function resetFilters() {
+  filters = { search: '', client: '', platform: '', status: '', campaignType: '', dateFrom: '', dateTo: '' };
+  renderCurrentView();
+}
+
+function getFilteredCampaigns() {
+  return state.campaigns.filter(c => {
+    if (filters.search && !c.campaignName.toLowerCase().includes(filters.search.toLowerCase())) return false;
+    if (filters.client && c.clientId !== filters.client) return false;
+    if (filters.platform && c.platform !== filters.platform) return false;
+    if (filters.status && c.status !== filters.status) return false;
+    if (filters.campaignType && c.campaignType !== filters.campaignType) return false;
+    if (filters.dateFrom && c.endDate < filters.dateFrom) return false;
+    if (filters.dateTo && c.startDate > filters.dateTo) return false;
+    return true;
+  });
+}
+
+// ========================================================================
+// DASHBOARD
+// ========================================================================
+
+function renderDashboard() {
+  const campaigns = state.campaigns;
+  const activeCampaigns = campaigns.filter(c => c.status === 'active');
+  const totalBudget = campaigns.reduce((s, c) => s + c.budget, 0);
+  const totalSpend = campaigns.reduce((s, c) => s + c.adSpend, 0);
+  const scheduledCount = campaigns.filter(c => c.status === 'scheduled').length;
+
+  document.getElementById('dashboard-stats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Total Campaigns</div>
+      <div class="stat-value">${campaigns.length}</div>
+      <div class="stat-detail">${state.clients.length} clients</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Active Now</div>
+      <div class="stat-value" style="color: var(--status-active)">${activeCampaigns.length}</div>
+      <div class="stat-detail">${scheduledCount} scheduled</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Budget</div>
+      <div class="stat-value">${formatCurrency(totalBudget)}</div>
+      <div class="stat-detail">across all campaigns</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Ad Spend</div>
+      <div class="stat-value">${formatCurrency(totalSpend)}</div>
+      <div class="stat-detail">${Math.round(totalSpend/totalBudget*100)}% of budget used</div>
+    </div>
+  `;
+
+  const recent = [...campaigns].sort((a, b) => b.startDate.localeCompare(a.startDate)).slice(0, 8);
+  const recentHtml = recent.map(c => {
+    const client = getClient(c.clientId);
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="openCampaignDetail('${c.id}')">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="platform-badge platform-${c.platform}"><span class="platform-dot"></span></span>
+          <div>
+            <div style="font-weight:600;font-size:14px;">${c.campaignName}</div>
+            <div style="font-size:12px;color:var(--text-secondary);">${client ? client.name : 'Unknown'} · ${TYPE_LABELS[c.campaignType]}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px;">
+          <span style="font-size:13px;color:var(--text-secondary);">${formatDateShort(c.startDate)} — ${formatDateShort(c.endDate)}</span>
+          <span class="badge badge-${c.status}">${STATUS_LABELS[c.status]}</span>
+        </div>
+      </div>`;
+  }).join('');
+  document.getElementById('dashboard-recent').innerHTML = recentHtml;
+}
+
+// ========================================================================
+// CAMPAIGNS TABLE
+// ========================================================================
+
+let sortKey = 'startDate';
+let sortDir = 'desc';
+
+function renderCampaigns() {
+  renderFilters('campaign-filters');
+  const campaigns = getFilteredCampaigns();
+
+  const sorted = [...campaigns].sort((a, b) => {
+    let va = a[sortKey], vb = b[sortKey];
+    if (typeof va === 'string') va = va.toLowerCase();
+    if (typeof vb === 'string') vb = vb.toLowerCase();
+    if (sortKey === 'clientName') {
+      va = (getClient(a.clientId) || {}).name || '';
+      vb = (getClient(b.clientId) || {}).name || '';
+      va = va.toLowerCase(); vb = vb.toLowerCase();
+    }
+    if (va < vb) return sortDir === 'asc' ? -1 : 1;
+    if (va > vb) return sortDir === 'asc' ? 1 : -1;
+    return 0;
+  });
+
+  const columns = [
+    { key: 'clientName', label: 'Client' },
+    { key: 'platform', label: 'Platform' },
+    { key: 'campaignName', label: 'Campaign' },
+    { key: 'campaignType', label: 'Type' },
+    { key: 'status', label: 'Status' },
+    { key: 'startDate', label: 'Dates' },
+    { key: 'budget', label: 'Budget' },
+    { key: 'adSpend', label: 'Spend' }
+  ];
+
+  document.getElementById('campaign-table-head').innerHTML = `<tr>${
+    columns.map(col => `
+      <th class="${sortKey===col.key?'sorted':''}" onclick="sortCampaigns('${col.key}')">
+        ${col.label}
+        <span class="sort-arrow">${sortKey===col.key ? (sortDir==='asc'?'▲':'▼') : '▸'}</span>
+      </th>`).join('')
+  }</tr>`;
+
+  if (sorted.length === 0) {
+    document.getElementById('campaign-table-body').innerHTML = '';
+    document.getElementById('campaign-table-empty').style.display = 'block';
+    return;
+  }
+  document.getElementById('campaign-table-empty').style.display = 'none';
+
+  document.getElementById('campaign-table-body').innerHTML = sorted.map(c => {
+    const client = getClient(c.clientId);
+    return `<tr onclick="openCampaignDetail('${c.id}')">
+      <td><strong>${client ? client.name : 'Unknown'}</strong></td>
+      <td><span class="platform-badge platform-${c.platform}"><span class="platform-dot"></span> ${PLATFORM_LABELS[c.platform]}</span></td>
+      <td>${c.campaignName}</td>
+      <td>${TYPE_LABELS[c.campaignType]}</td>
+      <td><span class="badge badge-${c.status}">${STATUS_LABELS[c.status]}</span></td>
+      <td style="white-space:nowrap;">${formatDateShort(c.startDate)} — ${formatDateShort(c.endDate)}</td>
+      <td>${formatCurrency(c.budget)}</td>
+      <td>${formatCurrency(c.adSpend)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function sortCampaigns(key) {
+  if (sortKey === key) { sortDir = sortDir === 'asc' ? 'desc' : 'asc'; }
+  else { sortKey = key; sortDir = 'asc'; }
+  renderCampaigns();
+}
+
+// ========================================================================
+// TIMELINE / GANTT
+// ========================================================================
+
+let collapsedGroups = {};
+
+function renderTimeline() {
+  renderFilters('timeline-filters');
+  const campaigns = getFilteredCampaigns();
+
+  if (campaigns.length === 0) {
+    document.getElementById('gantt-chart').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📅</div>
+        <h3>No campaigns to display</h3>
+        <p>Adjust your filters to see campaigns on the timeline.</p>
+      </div>`;
+    return;
+  }
+
+  // Determine date range
+  const allDates = campaigns.flatMap(c => [new Date(c.startDate), new Date(c.endDate)]);
+  let minDate = new Date(Math.min(...allDates));
+  let maxDate = new Date(Math.max(...allDates));
+
+  // Expand to full months
+  minDate = new Date(minDate.getFullYear(), minDate.getMonth(), 1);
+  maxDate = new Date(maxDate.getFullYear(), maxDate.getMonth() + 1, 0);
+
+  const totalDays = (maxDate - minDate) / (1000 * 60 * 60 * 24);
+
+  // Build month headers
+  const months = [];
+  let d = new Date(minDate);
+  while (d <= maxDate) {
+    const daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    const monthStart = new Date(d);
+    const daysSinceStart = (monthStart - minDate) / (1000 * 60 * 60 * 24);
+    months.push({
+      label: d.toLocaleDateString('en', { month: 'short', year: 'numeric' }),
+      days: daysInMonth,
+      offset: daysSinceStart
+    });
+    d = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+  }
+
+  // Group by client
+  const grouped = {};
+  campaigns.forEach(c => {
+    if (!grouped[c.clientId]) grouped[c.clientId] = [];
+    grouped[c.clientId].push(c);
+  });
+
+  // Today line position
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const todayOffset = (today - minDate) / (1000 * 60 * 60 * 24);
+  const todayPct = (todayOffset / totalDays) * 100;
+  const showToday = todayPct >= 0 && todayPct <= 100;
+
+  let html = `
+    <div class="gantt-header">
+      <div class="gantt-header-label">Campaign</div>
+      <div class="gantt-header-months">
+        ${months.map(m => `<div class="gantt-month" style="flex:${m.days}">${m.label}</div>`).join('')}
+      </div>
+    </div>
+    <div class="gantt-body" style="position:relative;">
+  `;
+
+  if (showToday) {
+    html += `<div class="gantt-today-line" style="left:calc(220px + (100% - 220px) * ${todayPct / 100});"></div>`;
+  }
+
+  Object.keys(grouped).forEach(clientId => {
+    const client = getClient(clientId);
+    const clientCampaigns = grouped[clientId];
+    const isCollapsed = collapsedGroups[clientId];
+    const campaignCount = clientCampaigns.length;
+
+    html += `
+      <div class="gantt-group-header" onclick="toggleGroup('${clientId}')">
+        <div class="gantt-group-label">
+          <span class="chevron ${isCollapsed ? 'collapsed' : ''}">▼</span>
+          ${client ? client.name : 'Unknown'}
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:400;">(${campaignCount})</span>
+        </div>
+        <div class="gantt-group-timeline"></div>
+      </div>`;
+
+    if (!isCollapsed) {
+      clientCampaigns.forEach(c => {
+        const start = (new Date(c.startDate) - minDate) / (1000 * 60 * 60 * 24);
+        const end = (new Date(c.endDate) - minDate) / (1000 * 60 * 60 * 24);
+        const leftPct = (start / totalDays) * 100;
+        const widthPct = ((end - start) / totalDays) * 100;
+
+        html += `
+          <div class="gantt-row">
+            <div class="gantt-row-label">
+              <span class="campaign-name">${c.campaignName}</span>
+              <span class="campaign-meta">
+                <span class="platform-badge platform-${c.platform}"><span class="platform-dot"></span></span>
+                ${PLATFORM_LABELS[c.platform]} · ${TYPE_LABELS[c.campaignType]}
+              </span>
+            </div>
+            <div class="gantt-row-timeline">
+              <div class="gantt-bar status-${c.status}"
+                   style="left:${leftPct}%;width:${Math.max(widthPct, 1.5)}%;"
+                   onclick="openCampaignDetail('${c.id}')"
+                   title="${c.campaignName}&#10;${formatDateShort(c.startDate)} — ${formatDateShort(c.endDate)}&#10;Budget: ${formatCurrency(c.budget)} · Spend: ${formatCurrency(c.adSpend)}">
+                ${widthPct > 8 ? c.campaignName : ''}
+              </div>
+            </div>
+          </div>`;
+      });
+    }
+  });
+
+  html += '</div>';
+  document.getElementById('gantt-chart').innerHTML = html;
+}
+
+function toggleGroup(clientId) {
+  collapsedGroups[clientId] = !collapsedGroups[clientId];
+  renderTimeline();
+}
+
+// ========================================================================
+// CLIENTS
+// ========================================================================
+
+function renderClients() {
+  document.getElementById('clients-grid').innerHTML = state.clients.map(client => {
+    const clientCampaigns = state.campaigns.filter(c => c.clientId === client.id);
+    const activeCnt = clientCampaigns.filter(c => c.status === 'active').length;
+    const totalBudget = clientCampaigns.reduce((s, c) => s + c.budget, 0);
+    const totalSpend = clientCampaigns.reduce((s, c) => s + c.adSpend, 0);
+    const platforms = [...new Set(clientCampaigns.map(c => c.platform))];
+
+    return `
+      <div class="stat-card" style="cursor:pointer;" onclick="filters.client='${client.id}';switchView('campaigns')">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div class="stat-label" style="font-size:16px;color:var(--text);text-transform:none;letter-spacing:0;">${client.name}</div>
+          <div style="display:flex;gap:4px;">
+            ${platforms.map(p => `<span class="platform-badge platform-${p}"><span class="platform-dot"></span></span>`).join('')}
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <div style="font-size:12px;color:var(--text-secondary);">Campaigns</div>
+            <div style="font-size:20px;font-weight:700;">${clientCampaigns.length}</div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--text-secondary);">Active</div>
+            <div style="font-size:20px;font-weight:700;color:var(--status-active);">${activeCnt}</div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--text-secondary);">Budget</div>
+            <div style="font-size:14px;font-weight:600;">${formatCurrency(totalBudget)}</div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--text-secondary);">Spend</div>
+            <div style="font-size:14px;font-weight:600;">${formatCurrency(totalSpend)}</div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ========================================================================
+// MODALS — NEW / EDIT / DETAIL
+// ========================================================================
+
+function openModal(html) {
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-overlay').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').style.display = 'none';
+}
+
+function openNewCampaignModal() {
+  openModal(`
+    <div class="modal-header">
+      <h2>New Campaign</h2>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Client</label>
+          <select id="f-client">
+            ${state.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Platform</label>
+          <select id="f-platform">
+            ${PLATFORMS.map(p => `<option value="${p}">${PLATFORM_LABELS[p]}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Campaign Name</label>
+          <input type="text" id="f-name" placeholder="e.g. Spring Sale Push">
+        </div>
+        <div class="form-group">
+          <label>Campaign Type</label>
+          <select id="f-type">
+            ${CAMPAIGN_TYPES.map(t => `<option value="${t}">${TYPE_LABELS[t]}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="f-status">
+            ${STATUSES.map(s => `<option value="${s}">${STATUS_LABELS[s]}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Start Date</label>
+          <input type="date" id="f-start">
+        </div>
+        <div class="form-group">
+          <label>End Date</label>
+          <input type="date" id="f-end">
+        </div>
+        <div class="form-group">
+          <label>Budget (SEK)</label>
+          <input type="number" id="f-budget" placeholder="e.g. 25000">
+        </div>
+        <div class="form-group">
+          <label>Ad Spend (SEK)</label>
+          <input type="number" id="f-spend" value="0">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCampaign()">Create Campaign</button>
+    </div>
+  `);
+}
+
+function saveCampaign() {
+  const name = document.getElementById('f-name').value.trim();
+  const start = document.getElementById('f-start').value;
+  const end = document.getElementById('f-end').value;
+  if (!name || !start || !end) { alert('Please fill in campaign name, start date, and end date.'); return; }
+
+  const campaign = {
+    id: genId(),
+    clientId: document.getElementById('f-client').value,
+    platform: document.getElementById('f-platform').value,
+    campaignName: name,
+    campaignType: document.getElementById('f-type').value,
+    status: document.getElementById('f-status').value,
+    startDate: start,
+    endDate: end,
+    budget: parseFloat(document.getElementById('f-budget').value) || 0,
+    adSpend: parseFloat(document.getElementById('f-spend').value) || 0,
+    notes: []
+  };
+  state.campaigns.push(campaign);
+  saveState();
+  closeModal();
+  renderCurrentView();
+}
+
+function openCampaignDetail(campaignId) {
+  const c = state.campaigns.find(x => x.id === campaignId);
+  if (!c) return;
+  const client = getClient(c.clientId);
+  const spendPct = c.budget > 0 ? Math.round(c.adSpend / c.budget * 100) : 0;
+
+  const notesHtml = (c.notes || []).map(n => `
+    <div class="note-item">
+      <div class="note-meta">${n.author} · ${formatDateShort(n.createdAt)}</div>
+      <div class="note-content">${escapeHtml(n.content)}</div>
+    </div>
+  `).join('') || '<p style="color:var(--text-secondary);font-size:13px;">No notes yet.</p>';
+
+  openModal(`
+    <div class="modal-header">
+      <h2>${c.campaignName}</h2>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-grid">
+        <div>
+          <div class="detail-section">
+            <h3>Campaign Details</h3>
+            <div class="detail-field">
+              <span class="field-label">Client</span>
+              <span class="field-value">${client ? client.name : 'Unknown'}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Platform</span>
+              <span class="field-value"><span class="platform-badge platform-${c.platform}"><span class="platform-dot"></span> ${PLATFORM_LABELS[c.platform]}</span></span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Type</span>
+              <span class="field-value">${TYPE_LABELS[c.campaignType]}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Status</span>
+              <span class="field-value"><span class="badge badge-${c.status}">${STATUS_LABELS[c.status]}</span></span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Dates</span>
+              <span class="field-value">${formatDateShort(c.startDate)} — ${formatDateShort(c.endDate)}</span>
+            </div>
+          </div>
+          <div class="detail-section">
+            <h3>Budget & Spend</h3>
+            <div class="detail-field">
+              <span class="field-label">Budget</span>
+              <span class="field-value">${formatCurrency(c.budget)}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Ad Spend</span>
+              <span class="field-value">${formatCurrency(c.adSpend)}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Budget Used</span>
+              <span class="field-value">${spendPct}%</span>
+            </div>
+            <div style="margin-top:8px;background:#e5e7eb;border-radius:50px;height:8px;overflow:hidden;">
+              <div style="width:${Math.min(spendPct,100)}%;height:100%;background:${spendPct>90?'#ef4444':spendPct>70?'var(--status-scheduled)':'var(--status-active)'};border-radius:50px;transition:width 0.3s;"></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="margin-bottom:16px;display:flex;gap:8px;">
+            <button class="btn btn-sm" onclick="openEditCampaign('${c.id}')">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteCampaign('${c.id}')">Delete</button>
+          </div>
+          <div style="padding:16px;background:#f8f9fb;border-radius:var(--radius);margin-bottom:16px;">
+            <div style="font-size:12px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;margin-bottom:8px;">Quick Update</div>
+            <select onchange="updateCampaignStatus('${c.id}',this.value)" style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius);">
+              ${STATUSES.map(s => `<option value="${s}" ${c.status===s?'selected':''}>${STATUS_LABELS[s]}</option>`).join('')}
+            </select>
+          </div>
+          <div class="notes-section">
+            <h3>Notes</h3>
+            ${notesHtml}
+            <div class="note-add">
+              <textarea id="note-input" placeholder="Add a note..."></textarea>
+            </div>
+            <div style="margin-top:8px;display:flex;gap:8px;align-items:center;">
+              <input type="text" id="note-author" placeholder="Your name" style="padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius);width:120px;font-size:13px;">
+              <button class="btn btn-sm btn-primary" onclick="addNote('${c.id}')">Add Note</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+function openEditCampaign(campaignId) {
+  const c = state.campaigns.find(x => x.id === campaignId);
+  if (!c) return;
+
+  openModal(`
+    <div class="modal-header">
+      <h2>Edit Campaign</h2>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Client</label>
+          <select id="f-client">
+            ${state.clients.map(cl => `<option value="${cl.id}" ${cl.id===c.clientId?'selected':''}>${cl.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Platform</label>
+          <select id="f-platform">
+            ${PLATFORMS.map(p => `<option value="${p}" ${p===c.platform?'selected':''}>${PLATFORM_LABELS[p]}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Campaign Name</label>
+          <input type="text" id="f-name" value="${escapeHtml(c.campaignName)}">
+        </div>
+        <div class="form-group">
+          <label>Campaign Type</label>
+          <select id="f-type">
+            ${CAMPAIGN_TYPES.map(t => `<option value="${t}" ${t===c.campaignType?'selected':''}>${TYPE_LABELS[t]}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="f-status">
+            ${STATUSES.map(s => `<option value="${s}" ${s===c.status?'selected':''}>${STATUS_LABELS[s]}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Start Date</label>
+          <input type="date" id="f-start" value="${c.startDate}">
+        </div>
+        <div class="form-group">
+          <label>End Date</label>
+          <input type="date" id="f-end" value="${c.endDate}">
+        </div>
+        <div class="form-group">
+          <label>Budget (SEK)</label>
+          <input type="number" id="f-budget" value="${c.budget}">
+        </div>
+        <div class="form-group">
+          <label>Ad Spend (SEK)</label>
+          <input type="number" id="f-spend" value="${c.adSpend}">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="updateCampaign('${c.id}')">Save Changes</button>
+    </div>
+  `);
+}
+
+function updateCampaign(campaignId) {
+  const idx = state.campaigns.findIndex(x => x.id === campaignId);
+  if (idx === -1) return;
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { alert('Campaign name is required.'); return; }
+
+  state.campaigns[idx] = {
+    ...state.campaigns[idx],
+    clientId: document.getElementById('f-client').value,
+    platform: document.getElementById('f-platform').value,
+    campaignName: name,
+    campaignType: document.getElementById('f-type').value,
+    status: document.getElementById('f-status').value,
+    startDate: document.getElementById('f-start').value,
+    endDate: document.getElementById('f-end').value,
+    budget: parseFloat(document.getElementById('f-budget').value) || 0,
+    adSpend: parseFloat(document.getElementById('f-spend').value) || 0
+  };
+  saveState();
+  closeModal();
+  renderCurrentView();
+}
+
+function updateCampaignStatus(campaignId, newStatus) {
+  const c = state.campaigns.find(x => x.id === campaignId);
+  if (c) {
+    c.status = newStatus;
+    saveState();
+    openCampaignDetail(campaignId);
+  }
+}
+
+function deleteCampaign(campaignId) {
+  if (!confirm('Are you sure you want to delete this campaign?')) return;
+  state.campaigns = state.campaigns.filter(x => x.id !== campaignId);
+  saveState();
+  closeModal();
+  renderCurrentView();
+}
+
+function addNote(campaignId) {
+  const input = document.getElementById('note-input');
+  const authorInput = document.getElementById('note-author');
+  const content = input.value.trim();
+  const author = authorInput.value.trim() || 'Anonymous';
+  if (!content) return;
+
+  const c = state.campaigns.find(x => x.id === campaignId);
+  if (!c) return;
+  if (!c.notes) c.notes = [];
+  c.notes.push({
+    id: genId(),
+    author: author,
+    content: content,
+    createdAt: new Date().toISOString().split('T')[0]
+  });
+  saveState();
+  openCampaignDetail(campaignId);
+}
+
+// ========================================================================
+// UTILITIES
+// ========================================================================
+
+function formatCurrency(amount) {
+  return new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(amount);
+}
+
+function formatDateShort(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  return d.toLocaleDateString('en', { month: 'short', day: 'numeric' });
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ========================================================================
+// INIT
+// ========================================================================
+
+renderDashboard();
+</script>
+</body>
+</html>
